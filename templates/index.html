@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bot Panel</title>
+
+<style>
+body {
+    background: linear-gradient(135deg, #020617, #0f172a);
+    color: white;
+    font-family: 'Segoe UI';
+    text-align: center;
+}
+
+.container {
+    width: 400px;
+    margin: auto;
+    margin-top: 80px;
+    background: rgba(30,41,59,0.7);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 0 40px #000;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.start { background: #22c55e; }
+.stop { background: #ef4444; }
+
+#logs {
+    background: black;
+    color: #00ff00;
+    height: 250px;
+    overflow: auto;
+    padding: 10px;
+    font-family: monospace;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🤖 Bot Control</h2>
+
+    <button class="start" onclick="startBot()">▶ Start</button>
+    <button class="stop" onclick="stopBot()">⏹ Stop</button>
+    <button onclick="logout()">🚪 Logout</button>
+
+    <h3 id="status">Status: Idle</h3>
+
+    <div id="logs"></div>
+</div>
+
+<script>
+function startBot(){
+    fetch('/start')
+    .then(r=>r.json())
+    .then(d=>{
+        document.getElementById("status").innerText="Running ✅";
+    });
+}
+
+function stopBot(){
+    fetch('/stop')
+    .then(r=>r.json())
+    .then(d=>{
+        document.getElementById("status").innerText="Stopped 🛑";
+    });
+}
+
+function logout(){
+    window.location.href="/logout";
+}
+
+// logs live
+setInterval(()=>{
+    fetch('/logs')
+    .then(r=>r.json())
+    .then(d=>{
+        let box = document.getElementById("logs");
+        box.innerHTML = d.logs.join("<br>");
+        box.scrollTop = box.scrollHeight;
+    });
+},1000);
+</script>
+
+</body>
+</html>
